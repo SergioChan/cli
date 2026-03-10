@@ -608,6 +608,15 @@ func Test_runBrowse(t *testing.T) {
 			expectedURL: "https://github.com/bchadwic/test/commit/6e3689d5",
 			wantsErr:    false,
 		},
+		{
+			name: "numeric short commit hash in selector arg",
+			opts: BrowseOptions{
+				SelectorArg: "309628980",
+			},
+			baseRepo:    ghrepo.New("bchadwic", "test"),
+			expectedURL: "https://github.com/bchadwic/test/commit/309628980",
+			wantsErr:    false,
+		},
 
 		{
 			name: "commit hash with extension",
