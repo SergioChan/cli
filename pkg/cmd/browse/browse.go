@@ -2,6 +2,7 @@ package browse
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -249,6 +250,15 @@ func parseSection(baseRepo ghrepo.Interface, opts *BrowseOptions) (string, error
 		if opts.SelectorArg == "" {
 			return "", nil
 		}
+		if opts.GitClient != nil && isNumber(opts.SelectorArg) && !strings.HasPrefix(opts.SelectorArg, "#") && isCommit(opts.SelectorArg) {
+			isCommitHash, err := opts.GitClient.CommitExists(opts.SelectorArg)
+			if err != nil {
+				return "", err
+			}
+			if isCommitHash {
+				return fmt.Sprintf("commit/%s", opts.SelectorArg), nil
+			}
+		}
 		if isNumber(opts.SelectorArg) {
 			return fmt.Sprintf("issues/%s", strings.TrimPrefix(opts.SelectorArg, "#")), nil
 		}
@@ -357,6 +367,7 @@ func isCommit(arg string) bool {
 // gitClient is used to implement functions that can be performed on both local and remote git repositories
 type gitClient interface {
 	LastCommit() (*git.Commit, error)
+	CommitExists(ref string) (bool, error)
 }
 
 type localGitClient struct {
@@ -370,6 +381,24 @@ type remoteGitClient struct {
 
 func (gc *localGitClient) LastCommit() (*git.Commit, error) {
 	return gc.client.LastCommit(context.Background())
+}
+
+func (gc *localGitClient) CommitExists(ref string) (bool, error) {
+	cmd, err := gc.client.Command(context.Background(), "rev-parse", "--verify", "--quiet", fmt.Sprintf("%s^{commit}", ref))
+	if err != nil {
+		return false, err
+	}
+	_, err = cmd.Output()
+	if err == nil {
+		return true, nil
+	}
+
+	var gitErr *git.GitError
+	if errors.As(err, &gitErr) && gitErr.ExitCode == 1 {
+		return false, nil
+	}
+
+	return false, err
 }
 
 func (gc *remoteGitClient) LastCommit() (*git.Commit, error) {
@@ -386,4 +415,8 @@ func (gc *remoteGitClient) LastCommit() (*git.Commit, error) {
 		return nil, err
 	}
 	return &git.Commit{Sha: commit.OID}, nil
+}
+
+func (gc *remoteGitClient) CommitExists(_ string) (bool, error) {
+	return false, nil
 }

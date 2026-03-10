@@ -267,10 +267,16 @@ func TestNewCmdBrowse(t *testing.T) {
 	}
 }
 
-type testGitClient struct{}
+type testGitClient struct {
+	commitExists bool
+}
 
 func (gc *testGitClient) LastCommit() (*git.Commit, error) {
 	return &git.Commit{Sha: "6f1a2405cace1633d89a79c74c65f22fe78f9659"}, nil
+}
+
+func (gc *testGitClient) CommitExists(_ string) (bool, error) {
+	return gc.commitExists, nil
 }
 
 func Test_runBrowse(t *testing.T) {
@@ -355,6 +361,24 @@ func Test_runBrowse(t *testing.T) {
 			},
 			baseRepo:    ghrepo.New("kevin", "MinTy"),
 			expectedURL: "https://github.com/kevin/MinTy/issues/217",
+		},
+		{
+			name: "number-only short hash argument resolves to commit when it exists",
+			opts: BrowseOptions{
+				SelectorArg: "1234567",
+				GitClient:   &testGitClient{commitExists: true},
+			},
+			baseRepo:    ghrepo.New("kevin", "MinTy"),
+			expectedURL: "https://github.com/kevin/MinTy/commit/1234567",
+		},
+		{
+			name: "number-only short hash argument resolves to issue when commit does not exist",
+			opts: BrowseOptions{
+				SelectorArg: "1234567",
+				GitClient:   &testGitClient{commitExists: false},
+			},
+			baseRepo:    ghrepo.New("kevin", "MinTy"),
+			expectedURL: "https://github.com/kevin/MinTy/issues/1234567",
 		},
 		{
 			name: "branch flag",
