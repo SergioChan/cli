@@ -92,7 +92,7 @@ func NewCmdList(f *cmdutil.Factory, runF func(config listConfig) error) *cobra.C
 					return err
 				}
 				host, _ := cfg.Authentication().DefaultHost()
-				config.detector = fd.NewDetector(api.NewCachedHTTPClient(httpClient, time.Hour*24), host)
+				config.detector = fd.NewDetector(api.NewCachedHTTPClient(httpClient, 10*time.Minute), host)
 			}
 
 			return runList(config)

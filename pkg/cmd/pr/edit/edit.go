@@ -236,7 +236,7 @@ func editRun(opts *EditOptions) error {
 			return err
 		}
 
-		cachedClient := api.NewCachedHTTPClient(httpClient, time.Hour*24)
+		cachedClient := api.NewCachedHTTPClient(httpClient, 10*time.Minute)
 		opts.Detector = fd.NewDetector(cachedClient, baseRepo.RepoHost())
 	}
 

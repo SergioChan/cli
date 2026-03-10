@@ -142,7 +142,7 @@ type templateManager struct {
 }
 
 func NewTemplateManager(httpClient *http.Client, repo ghrepo.Interface, p iprompter, dir string, allowFS bool, isPR bool) *templateManager {
-	cachedClient := api.NewCachedHTTPClient(httpClient, time.Hour*24)
+	cachedClient := api.NewCachedHTTPClient(httpClient, 10*time.Minute)
 	return &templateManager{
 		repo:       repo,
 		rootDir:    dir,

@@ -75,7 +75,7 @@ func listRun(opts *ListOptions) error {
 	// The detector is not needed when covered GHES versions fully support
 	// immutable releases (probably when 3.18 goes EOL).
 	if opts.Detector == nil {
-		cachedClient := api.NewCachedHTTPClient(httpClient, time.Hour*24)
+		cachedClient := api.NewCachedHTTPClient(httpClient, 10*time.Minute)
 		opts.Detector = fd.NewDetector(cachedClient, baseRepo.RepoHost())
 	}
 
