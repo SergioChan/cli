@@ -312,6 +312,15 @@ func Test_magicFieldValue(t *testing.T) {
 			want:    nil,
 			wantErr: true,
 		},
+		{
+			name: "escaped at-sign",
+			args: args{
+				v:    "@@company/package: fix some thing",
+				opts: &ApiOptions{IO: ios},
+			},
+			want:    "@company/package: fix some thing",
+			wantErr: false,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
